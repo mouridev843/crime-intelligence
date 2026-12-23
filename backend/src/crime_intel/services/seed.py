@@ -1,15 +1,15 @@
 """Charge les données de référence et les incidents synthétiques.
 
-Commande : python -m crime_intel.db.seed
+Commande : python -m crime_intel.services.seed
 """
 
-import pandas as pd
 from geoalchemy2.shape import from_shape
-from sqlalchemy import Connection, create_engine, delete, func, select, update
+from sqlalchemy import Connection, create_engine, delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 
 from crime_intel.db.models import (
     Department,
+    ImportBatch,
     Incident,
     IncidentCategory,
     Region,
@@ -24,6 +24,7 @@ from crime_intel.ingestion.reference import (
     read_region_population,
     read_regions,
 )
+from crime_intel.services.imports import import_incidents
 from crime_intel.settings import settings
 from crime_intel.synthetic.config import SOURCE
 
@@ -83,47 +84,15 @@ def load_categories(connection: Connection) -> None:
         )
 
 
-def load_synthetic_incidents(connection: Connection, incidents: pd.DataFrame) -> None:
-    """Remplace les incidents synthétiques, et eux seuls."""
-    category_ids = {
-        code: category_id
-        for code, category_id in connection.execute(
-            select(IncidentCategory.code, IncidentCategory.id)
-        )
-    }
-    rows = [
-        {
-            "source": SOURCE,
-            "external_ref": row.external_ref,
-            "category_id": category_ids[str(row.category)],
-            "occurred_at": row.occurred_at,
-            "location": None
-            if pd.isna(row.longitude)
-            else f"SRID=4326;POINT({row.longitude} {row.latitude})",
-            "location_precision": row.location_precision,
-        }
-        for row in incidents.itertuples(index=False)
-    ]
+def load_synthetic_incidents(connection: Connection, content: bytes, filename: str) -> None:
+    """Remplace les incidents synthétiques, et eux seuls, par ceux du fichier."""
     connection.execute(delete(Incident).where(Incident.source == SOURCE))
-    connection.execute(insert(Incident), rows)
-
-    # PostGIS retrouve le département de chaque point. Sur une frontière commune,
-    # le plus petit identifiant est retenu pour que le résultat soit stable.
-    department_id = (
-        select(func.min(Department.id))
-        .where(func.ST_Covers(Department.geom, Incident.location))
-        .correlate(Incident)
-        .scalar_subquery()
-    )
-    connection.execute(
-        update(Incident)
-        .where(Incident.source == SOURCE, Incident.location.is_not(None))
-        .values(department_id=department_id)
-    )
+    connection.execute(delete(ImportBatch).where(ImportBatch.source == SOURCE))
+    import_incidents(connection, content, filename, SOURCE)
 
 
 def main() -> None:
-    incidents = pd.read_csv(settings.incidents_file, parse_dates=["occurred_at"])
+    incidents = settings.incidents_file
     # Une seule transaction : tout est chargé, ou rien.
     with create_engine(settings.database_url).begin() as connection:
         load_areas(
@@ -133,7 +102,7 @@ def main() -> None:
             read_region_population(settings.population_file),
         )
         load_categories(connection)
-        load_synthetic_incidents(connection, incidents)
+        load_synthetic_incidents(connection, incidents.read_bytes(), incidents.name)
         for model in (Region, Department, RegionPopulation, IncidentCategory, Incident):
             count = connection.scalar(select(func.count()).select_from(model))
             print(f"{model.__tablename__} : {count}")

@@ -1,6 +1,6 @@
 # Architecture
 
-> État : dans `backend/src/crime_intel/`, `synthetic`, `ingestion` (données de référence) et `db` existent. Le reste décrit la cible.
+> État : dans `backend/src/crime_intel/`, `synthetic`, `ingestion`, `db`, `services`, `ml`, `api` et `cli.py` existent. Côté frontend, `features/dashboard`, `features/map` et `features/filters` existent. Le reste décrit la cible.
 
 ## Vue d'ensemble
 
@@ -17,12 +17,30 @@ Next.js ──HTTP/JSON──> api ──> services ──> db ──> PostgreSQ
 
 ## Règles
 
-- `analytics` et `ml` ne connaissent ni HTTP ni SQL : ils reçoivent un DataFrame et renvoient un résultat typé.
+- `analytics` et `ml` ne connaissent ni HTTP ni SQL : ils reçoivent des données en mémoire (tableau NumPy ou DataFrame) et renvoient un résultat typé.
 - **SQL** : filtres, comptages, jointures spatiales.
 - **Python** : clustering, densité, tests statistiques.
 - **Frontend** : affichage uniquement.
-- L'API ne renvoie que des agrégats et masque les petits effectifs (seuil envisagé : moins de 5).
+- L'API ne renvoie que des agrégats et masque les petits effectifs (de 1 à 4), avec les taux qui permettraient de les recalculer.
 - L'import de fichiers est protégé par authentification avant toute mise en ligne.
+
+## Du navigateur à la base
+
+1. Les filtres sont dans l'URL : une vue se partage par un lien.
+2. Next.js lit l'URL et appelle l'API **depuis le serveur**. Le navigateur ne contacte jamais l'API, donc aucun réglage CORS n'est nécessaire.
+3. FastAPI valide les filtres, puis `services/statistics.py` interroge PostgreSQL en lecture seule.
+4. Les types TypeScript sont générés depuis l'API (`npm run types`) : une réponse modifiée provoque une erreur de compilation, pas un bug à l'écran.
+
+| Endpoint | Contenu |
+|---|---|
+| `GET /api/metadata` | Bornes des données, valeurs des filtres |
+| `GET /api/statistics/summary` | Total, moyenne par jour, comparaison à l'année précédente |
+| `GET /api/statistics/categories` | Répartition et évolution par catégorie |
+| `GET /api/statistics/monthly` | Moyenne quotidienne par mois |
+| `GET /api/statistics/areas` | Régions (taux) et départements (densité) |
+| `GET /api/map/departments` | Contours simplifiés, en GeoJSON |
+| `GET /api/map/hexagons` | Incidents agrégés par maille de 250, 500 ou 1 000 m de côté |
+| `GET /api/map/clusters` | Regroupements DBSCAN, HDBSCAN ou KDE, résumés par des ellipses |
 
 ## Structure des dossiers
 
@@ -46,7 +64,7 @@ crime-intelligence/
 │   └── tests/
 ├── frontend/src/
 │   ├── app/              # routes
-│   ├── features/         # dashboard, map, imports, analysis
+│   ├── features/         # dashboard, map, filters, imports, analysis
 │   ├── components/ui/    # shadcn/ui
 │   └── lib/              # client API
 ├── notebooks/            # expérimentations
@@ -66,4 +84,4 @@ crime-intelligence/
 | Rapports | Jinja2, WeasyPrint |
 | Qualité | pytest, Ruff, mypy |
 
-Les raisons de ces choix sont dans [DECISIONS.md](DECISIONS.md), le schéma dans [DATABASE.md](DATABASE.md).
+Les raisons de ces choix sont dans [DECISIONS.md](DECISIONS.md), le schéma dans [DATABASE.md](DATABASE.md), les méthodes de regroupement dans [CLUSTERING.md](CLUSTERING.md).

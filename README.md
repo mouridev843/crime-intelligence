@@ -4,11 +4,11 @@ Plateforme d'analyse statistique et géospatiale d'incidents, avec Dakar comme p
 
 > **Toutes les données d'incidents sont synthétiques.** Positions, volumes et horaires sont inventés. Rien ici ne décrit la criminalité réelle de Dakar ni d'un de ses quartiers.
 
-Projet en cours : la base de données et les données synthétiques sont prêtes, l'API et l'interface ne sont pas encore développées. Voir [l'état du développement](docs/DEVELOPMENT_STATUS.md).
+Projet en cours : la base, l'import CSV, l'API, le tableau de bord, la carte et les regroupements spatiaux fonctionnent ; l'analyse temporelle et les rapports restent à faire. Voir [l'état du développement](docs/DEVELOPMENT_STATUS.md).
 
 ## Installation (macOS)
 
-Prérequis : Python 3.15 et Homebrew.
+Prérequis : Python 3.15, Node.js 26 et Homebrew.
 
 **1. Base de données**, sur le port 5433 :
 
@@ -35,10 +35,39 @@ python3 -m venv .venv
 .venv/bin/pip install -e '.[dev,notebook]'
 .venv/bin/alembic upgrade head              # crée les tables
 .venv/bin/python -m crime_intel.synthetic   # génère les incidents
-.venv/bin/python -m crime_intel.db.seed     # charge la base
+.venv/bin/python -m crime_intel.services.seed   # charge la base
 ```
 
+**4. Frontend**, depuis la racine :
+
+```bash
+cd frontend
+npm install
+```
+
+## Lancer l'application
+
+Dans un premier terminal, l'API :
+
+```bash
+cd backend
+.venv/bin/uvicorn crime_intel.api.main:app --reload
+```
+
+Dans un second, l'interface :
+
+```bash
+cd frontend
+npm run dev
+```
+
+- Tableau de bord : http://localhost:3000
+- Carte : http://localhost:3000/carte (connexion Internet nécessaire pour le fond OpenStreetMap)
+- Documentation interactive de l'API : http://localhost:8000/docs
+
 ## Contrôles
+
+Depuis `frontend/` : `npm run lint`, `npm run typecheck` et `npm run build`. Après une modification de l'API, `npm run types` régénère les types TypeScript (API démarrée).
 
 Depuis `backend/` :
 
@@ -49,6 +78,27 @@ Depuis `backend/` :
 ```
 
 Les tests utilisent une base séparée, `crime_intel_test`, recréée à chaque exécution.
+
+## Importer un fichier CSV
+
+Depuis `backend/` :
+
+```bash
+.venv/bin/python -m crime_intel.cli import fichier.csv --source nom-du-fournisseur --dry-run
+.venv/bin/python -m crime_intel.cli history
+```
+
+`--dry-run` contrôle le fichier sans rien enregistrer ; retirez-le pour importer. Le format attendu est décrit dans [docs/IMPORT.md](docs/IMPORT.md). Un fichier d'exemple volontairement sale se trouve dans `tests/fixtures/incidents_dirty.csv`.
+
+## Comparer les méthodes de regroupement
+
+Depuis `backend/` :
+
+```bash
+.venv/bin/python -m crime_intel.ml
+```
+
+Les résultats et leurs limites sont commentés dans [docs/CLUSTERING.md](docs/CLUSTERING.md).
 
 ## Requêtes d'analyse
 
@@ -63,6 +113,8 @@ Le dossier [backend/sql](backend/sql) contient 10 requêtes commentées. Exemple
 - [Contexte et règles de responsabilité](docs/PROJECT_CONTEXT.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Base de données](docs/DATABASE.md)
+- [Import CSV](docs/IMPORT.md)
+- [Regroupements spatiaux](docs/CLUSTERING.md)
 - [Décisions techniques](docs/DECISIONS.md)
 
 ## Sources

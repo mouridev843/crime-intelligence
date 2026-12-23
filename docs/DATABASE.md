@@ -1,6 +1,6 @@
 # Base de données
 
-> État : schéma créé par la migration `0001`. Les tables marquées d'une phase ne sont pas encore créées.
+> État : schéma créé par les migrations `0001` et `0002`.
 
 PostgreSQL 18.7 avec PostGIS 3.7.1, sur le port 5433.
 
@@ -23,6 +23,9 @@ brew services stop postgresql@18
 region 1──N department 1──N incident N──1 incident_category
    │
    └──N region_population
+
+import_batch 1──N incident
+import_batch 1──N import_issue
 ```
 
 ## Tables
@@ -33,10 +36,9 @@ region 1──N department 1──N incident N──1 incident_category
 | `region_population` | `region_id`, `year`, `population`, `source` ; clé primaire (`region_id`, `year`) |
 | `department` | `id`, `region_id`, `code` unique, `name`, `geom MultiPolygon(4326)` |
 | `incident_category` | `id`, `code` unique, `label` |
-| `incident` | `id`, `source`, `external_ref`, `category_id`, `department_id` nullable, `occurred_at timestamptz`, `location Point(4326)` nullable, `location_precision` |
-| `import_batch` (phase 3) | `id`, `filename`, `file_hash` unique, `status`, `rows_total`, `rows_accepted`, `rows_rejected`, `created_at` ; référencée par `incident.import_batch_id` |
-| `import_error` (phase 3) | `id`, `batch_id`, `row_number`, `field`, `message` |
-| `analysis_run` (phase 6) | `id`, `algorithm`, `params jsonb`, `filters jsonb`, `result jsonb`, `created_at` |
+| `incident` | `id`, `source`, `external_ref`, `category_id`, `department_id` nullable, `import_batch_id` nullable, `occurred_at timestamptz`, `location Point(4326)` nullable, `location_precision` |
+| `import_batch` | `id`, `source`, `filename`, `file_hash` (unique parmi les imports réussis), `status`, `failure_reason`, `rows_total`, `rows_accepted`, `rows_rejected`, `created_at` |
+| `import_issue` | `id`, `batch_id`, `row_number`, `severity` (`error` ou `warning`), `field`, `message` |
 
 ## Migrations
 

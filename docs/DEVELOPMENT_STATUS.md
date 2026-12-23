@@ -4,7 +4,7 @@ Dernière mise à jour : 2026-12-23
 
 ## Situation actuelle
 
-Phases 0 à 2 terminées : la base contient les zones administratives, la population régionale et 12 000 incidents synthétiques.
+Phases 0 à 6 terminées : l'API, le tableau de bord, la carte et les regroupements spatiaux fonctionnent en local, sur ordinateur et mobile.
 
 ## Phases
 
@@ -13,10 +13,10 @@ Phases 0 à 2 terminées : la base contient les zones administratives, la popula
 | 0. Socle | Git, venv, base PostGIS, premier test | Un test passe et PostGIS répond | Terminée |
 | 1. Données | Générateur synthétique, exploration en notebook | Le jeu est reproductible et ses regroupements sont connus | Terminée |
 | 2. Base | Schéma, migrations, limites administratives | 10 questions résolues en SQL pur | Terminée |
-| 3. Import | Validation, nettoyage, historique | Un CSV volontairement sale est traité correctement | À faire |
-| 4. API et tableau de bord | Endpoints, indicateurs, graphiques | Le tableau de bord affiche les vraies requêtes | À faire |
-| 5. Carte | Agrégats, heatmap, filtres | Les zones sont comparables en nombre et en taux | À faire |
-| 6. Machine Learning | DBSCAN, HDBSCAN, KDE | Les résultats sont comparés à la vérité connue | À faire |
+| 3. Import | Validation, nettoyage, historique | Un CSV volontairement sale est traité correctement | Terminée |
+| 4. API et tableau de bord | Endpoints, indicateurs, graphiques | Le tableau de bord affiche les vraies requêtes | Terminée |
+| 5. Carte | Départements, hexagones, filtres | Les zones sont comparables en nombre et en densité | Terminée |
+| 6. Machine Learning | DBSCAN, HDBSCAN, KDE | Les résultats sont comparés à la vérité connue | Terminée |
 | 7. Analyse temporelle | Heures, jours, mois, tendances | Les écarts sont distingués du bruit | À faire |
 | 8. Rapports et finition | PDF, authentification, CI, Docker | Un rapport complet inclut ses limites | À faire |
 
@@ -36,6 +36,11 @@ Phases 0 à 2 terminées : la base contient les zones administratives, la popula
 - Générateur branché sur les limites réelles de la région de Dakar.
 - 10 requêtes SQL commentées dans `backend/sql/`.
 - README.
+- Import CSV : validation, doublons, historique, simulation (migration `0002`, voir [IMPORT.md](IMPORT.md)).
+- API FastAPI : 5 endpoints agrégés, effectifs de 1 à 4 masqués.
+- Tableau de bord Next.js : filtres, total, évolution mensuelle, catégories, départements, comparaison annuelle.
+- Carte Leaflet : départements par nombre ou par km², concentrations par hexagones, filtres partagés avec le tableau de bord.
+- Regroupements DBSCAN, HDBSCAN et KDE : comparés à la vérité connue, contrôlés sur du bruit pur, affichés sur la carte (voir [CLUSTERING.md](CLUSTERING.md)).
 
 ## Commandes utiles
 
@@ -44,23 +49,33 @@ Depuis `backend/` :
 ```bash
 .venv/bin/alembic upgrade head              # applique les migrations
 .venv/bin/python -m crime_intel.synthetic   # génère data/raw/
-.venv/bin/python -m crime_intel.db.seed     # charge la base
+.venv/bin/python -m crime_intel.services.seed   # charge la base
+.venv/bin/python -m crime_intel.cli history     # historique des imports
+.venv/bin/python -m crime_intel.ml              # compare les méthodes de regroupement
 .venv/bin/pytest
 .venv/bin/ruff check .
 .venv/bin/mypy
 ```
 
+Lancer l'application : voir le [README](../README.md#lancer-lapplication).
+
 ## Prochaine tâche
 
-Phase 3, import de fichiers CSV :
+Phase 7, analyse temporelle :
 
-1. Créer les tables `import_batch` et `import_error`.
-2. Valider chaque ligne et enregistrer les erreurs avec leur numéro.
-3. Repérer les doublons certains et probables.
-4. Tester avec un CSV volontairement sale.
+1. Répartition par heure (heure de Dakar), par jour de la semaine et par mois.
+2. Distinguer les écarts réels du bruit, et le vérifier face aux poids connus du générateur.
+3. Afficher les profils et la tendance, avec leur marge d'incertitude.
 
 ## Problèmes ouverts
 
 - Pas de population par département : les taux pour 100 000 habitants s'arrêtent à la région.
 - Le bruit synthétique couvre uniformément la région de Dakar, sans tenir compte de la population.
 - Licence du dépôt à choisir.
+- Aucune commande ne permet encore d'annuler un import.
+- L'import devra être protégé par authentification avant d'être exposé par l'API.
+- Un effectif masqué peut parfois se déduire par soustraction (total moins les autres lignes, ou mailles de tailles différentes). Sans enjeu avec des données inventées, à traiter avant toute donnée réelle.
+- L'API n'a pas d'authentification : elle ne doit pas être exposée sur Internet.
+- Aucun test automatisé côté frontend ; pas de thème sombre.
+- Le fond de carte est chargé par le navigateur chez OpenStreetMap, qui voit donc l'adresse IP du visiteur et la zone consultée.
+- Les hexagones ne tiennent pas compte de la population : ils montrent des volumes, pas un risque. Les regroupements ont la même limite.

@@ -1,0 +1,17 @@
+external_ref;category;occurred_at;longitude;latitude;commentaire
+D-01;theft;2024-05-01T10:15:00+00:00;-17.4400;14.6900;ligne correcte
+ D-02 ; VOL ;01/05/2024 18:30;-17,4500;14,7000;espaces, libellé français, virgules décimales
+D-03;fraud;2024-05-02 09:00;;;sans position, acceptée
+D-04;jaywalking;2024-05-02 09:00;-17.44;14.69;catégorie inconnue
+D-05;theft;31/02/2024 10:00;-17.44;14.69;date impossible
+D-06;theft;2024-05-03;-17.44;14.69;heure absente
+D-07;theft;2099-01-01 10:00;-17.44;14.69;date dans le futur
+D-08;theft;2024-05-03 10:00;-17.44;;latitude absente
+D-09;theft;2024-05-03 10:00;abc;14.69;longitude invalide
+D-10;theft;2024-05-03 10:00;14.69;-17.44;coordonnées inversées
+D-01;theft;2024-05-04 10:00;-17.44;14.69;référence en double
+;theft;2024-05-04 10:00;-17.44;14.69;référence absente
+D-13;theft;2024-05-01 10:15;-17.4401;14.6901;doublon probable de D-01
+D-14;theft;2024-05-05 10:00
+D-15;;;;;plusieurs erreurs
+;;;;;

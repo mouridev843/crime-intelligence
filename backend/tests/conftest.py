@@ -1,13 +1,18 @@
 from collections.abc import Iterator
 
 import pytest
+import shapely
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import Connection, Engine, create_engine, make_url, text
 
+from crime_intel.ingestion.reference import DepartmentRecord, RegionRecord
+from crime_intel.services.seed import load_areas, load_categories
 from crime_intel.settings import BACKEND_DIR, settings
 
 TEST_DATABASE = "crime_intel_test"
+WEST = shapely.MultiPolygon([shapely.box(-17.5, 14.6, -17.4, 14.8)])
+EAST = shapely.MultiPolygon([shapely.box(-17.4, 14.6, -17.3, 14.8)])
 
 
 @pytest.fixture(scope="session")
@@ -33,6 +38,19 @@ def connection(engine: Engine) -> Iterator[Connection]:
         transaction = connection.begin()
         yield connection
         transaction.rollback()
+
+
+@pytest.fixture
+def areas(connection: Connection) -> Connection:
+    """Une région, deux départements voisins et les catégories."""
+    region = RegionRecord("R1", "SN01", "Région", shapely.MultiPolygon([WEST.union(EAST)]))
+    departments = [
+        DepartmentRecord("D1", "R1", "Ouest", WEST),
+        DepartmentRecord("D2", "R1", "Est", EAST),
+    ]
+    load_areas(connection, [region], departments, {"SN01": 1000})
+    load_categories(connection)
+    return connection
 
 
 def alembic_config(engine: Engine) -> Config:

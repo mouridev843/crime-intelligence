@@ -1,46 +1,30 @@
 from pathlib import Path
 
-import pandas as pd
 import pytest
-import shapely
 from alembic import command
 from sqlalchemy import Connection, Engine, func, insert, select, text
 from sqlalchemy.exc import IntegrityError
 
 from crime_intel.db.models import Department, Incident, IncidentCategory, Region
-from crime_intel.db.seed import load_areas, load_categories, load_synthetic_incidents
-from crime_intel.ingestion.reference import DepartmentRecord, RegionRecord
+from crime_intel.ingestion.reference import RegionRecord
+from crime_intel.services.seed import load_areas, load_categories, load_synthetic_incidents
 from crime_intel.settings import BACKEND_DIR
-from tests.conftest import alembic_config
+from tests.conftest import WEST, alembic_config
 
 QUERIES = sorted((BACKEND_DIR / "sql").glob("*.sql"))
 
-WEST = shapely.MultiPolygon([shapely.box(-17.5, 14.6, -17.4, 14.8)])
-EAST = shapely.MultiPolygon([shapely.box(-17.4, 14.6, -17.3, 14.8)])
+INCIDENTS = b"""external_ref,category,occurred_at,longitude,latitude
+A,theft,2024-05-01T10:00Z,-17.45,14.7
+B,fraud,2024-05-01T10:00Z,-17.35,14.7
+C,theft,2024-05-01T10:00Z,,
+"""
 
 
 @pytest.fixture
-def seeded(connection: Connection) -> Connection:
-    """Une région, deux départements voisins et trois incidents, dont un sans position."""
-    region = RegionRecord("R1", "SN01", "Région", shapely.MultiPolygon([WEST.union(EAST)]))
-    departments = [
-        DepartmentRecord("D1", "R1", "Ouest", WEST),
-        DepartmentRecord("D2", "R1", "Est", EAST),
-    ]
-    incidents = pd.DataFrame(
-        {
-            "external_ref": ["A", "B", "C"],
-            "category": ["theft", "fraud", "theft"],
-            "occurred_at": pd.to_datetime(["2024-05-01T10:00Z"] * 3),
-            "longitude": [-17.45, -17.35, None],
-            "latitude": [14.7, 14.7, None],
-            "location_precision": ["exact", "exact", "unknown"],
-        }
-    )
-    load_areas(connection, [region], departments, {"SN01": 1000})
-    load_categories(connection)
-    load_synthetic_incidents(connection, incidents)
-    return connection
+def seeded(areas: Connection) -> Connection:
+    """Trois incidents, dont un sans position."""
+    load_synthetic_incidents(areas, INCIDENTS, "incidents.csv")
+    return areas
 
 
 def test_postgis_is_available(connection: Connection) -> None:
@@ -92,3 +76,9 @@ def test_there_are_ten_queries() -> None:
 @pytest.mark.parametrize("path", QUERIES, ids=lambda path: path.stem)
 def test_query_runs(seeded: Connection, path: Path) -> None:
     seeded.exec_driver_sql(path.read_text())
+
+
+def test_synthetic_incidents_are_replaced_not_added(seeded: Connection) -> None:
+    load_synthetic_incidents(seeded, INCIDENTS, "incidents.csv")
+
+    assert seeded.scalar(select(func.count()).select_from(Incident)) == 3
