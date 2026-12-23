@@ -33,26 +33,6 @@ HOTSPOTS: tuple[Hotspot, ...] = (
     Hotspot(-17.270, 14.735, 350, 0.10),
 )
 
-# Contour simplifié et approximatif de la presqu'île (longitude, latitude).
-# À remplacer par les limites administratives en phase 2.
-STUDY_AREA: tuple[tuple[float, float], ...] = (
-    (-17.435, 14.665),
-    (-17.470, 14.690),
-    (-17.490, 14.712),
-    (-17.515, 14.742),
-    (-17.470, 14.755),
-    (-17.430, 14.770),
-    (-17.390, 14.785),
-    (-17.330, 14.803),
-    (-17.250, 14.830),
-    (-17.225, 14.780),
-    (-17.260, 14.720),
-    (-17.320, 14.738),
-    (-17.370, 14.750),
-    (-17.425, 14.722),
-    (-17.430, 14.690),
-)
-
 CATEGORY_SHARES: dict[str, float] = {
     "theft": 0.42,
     "assault": 0.18,

@@ -5,23 +5,30 @@ import shapely
 from pyproj import Transformer
 
 from crime_intel.synthetic import config
-from crime_intel.synthetic.generator import NOISE_LABEL, SyntheticDataset, generate, study_area
+from crime_intel.synthetic.generator import (
+    NOISE_LABEL,
+    SyntheticDataset,
+    generate,
+    project_to_meters,
+)
+
+AREA = shapely.box(-17.50, 14.65, -17.20, 14.83)
 
 
 @pytest.fixture(scope="module")
 def dataset() -> SyntheticDataset:
-    return generate(count=12_000, seed=42)
+    return generate(AREA, count=12_000, seed=42)
 
 
 def test_same_seed_gives_same_data(dataset: SyntheticDataset) -> None:
-    again = generate(count=12_000, seed=42)
+    again = generate(AREA, count=12_000, seed=42)
 
     pd.testing.assert_frame_equal(dataset.incidents, again.incidents)
     pd.testing.assert_frame_equal(dataset.truth, again.truth)
 
 
 def test_other_seed_gives_other_data(dataset: SyntheticDataset) -> None:
-    assert not dataset.incidents.equals(generate(count=12_000, seed=7).incidents)
+    assert not dataset.incidents.equals(generate(AREA, count=12_000, seed=7).incidents)
 
 
 def test_truth_matches_incidents_without_leaking(dataset: SyntheticDataset) -> None:
@@ -44,7 +51,7 @@ def test_locations_are_inside_study_area(dataset: SyntheticDataset) -> None:
     x, y = to_meters.transform(located["longitude"].to_numpy(), located["latitude"].to_numpy())
 
     # Marge d'un mètre : les coordonnées exportées sont arrondies à six décimales.
-    assert np.all(shapely.contains_xy(study_area().buffer(1), x, y))
+    assert np.all(shapely.contains_xy(project_to_meters(AREA).buffer(1), x, y))
 
 
 def test_dates_are_utc_and_in_range(dataset: SyntheticDataset) -> None:
@@ -57,4 +64,4 @@ def test_dates_are_utc_and_in_range(dataset: SyntheticDataset) -> None:
 
 def test_count_must_be_positive() -> None:
     with pytest.raises(ValueError):
-        generate(count=0)
+        generate(AREA, count=0)

@@ -1,6 +1,6 @@
 # Architecture
 
-> État : `backend/src/crime_intel/synthetic/` et `notebooks/` existent. Le reste décrit la cible.
+> État : dans `backend/src/crime_intel/`, `synthetic`, `ingestion` (données de référence) et `db` existent. Le reste décrit la cible.
 
 ## Vue d'ensemble
 
@@ -42,6 +42,7 @@ crime-intelligence/
 │   │   ├── analytics/
 │   │   ├── ml/
 │   │   └── reports/
+│   ├── sql/              # requêtes d'analyse commentées
 │   └── tests/
 ├── frontend/src/
 │   ├── app/              # routes

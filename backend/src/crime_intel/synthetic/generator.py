@@ -28,14 +28,19 @@ class SyntheticDataset:
     truth: pd.DataFrame
 
 
-def generate(count: int = 12_000, seed: int = 42) -> SyntheticDataset:
-    """Génère `count` incidents. Une même graine redonne exactement les mêmes données."""
+def generate(
+    area: shapely.Polygon | shapely.MultiPolygon, count: int = 12_000, seed: int = 42
+) -> SyntheticDataset:
+    """Génère `count` incidents dans `area`, un contour en degrés (EPSG:4326).
+
+    Une même graine et un même contour redonnent exactement les mêmes données.
+    """
     if count < 1:
         raise ValueError("count doit être supérieur ou égal à 1")
 
     rng = np.random.default_rng(seed)
     labels = _sample_labels(rng, count)
-    longitude, latitude = _sample_locations(rng, labels)
+    longitude, latitude = _sample_locations(rng, labels, project_to_meters(area))
     names = np.array(list(config.CATEGORY_SHARES), dtype=np.str_)
     categories = rng.choice(names, size=count, p=list(config.CATEGORY_SHARES.values()))
     occurred_at = _sample_dates(rng, count) + _sample_times(rng, categories)
@@ -60,11 +65,9 @@ def generate(count: int = 12_000, seed: int = 42) -> SyntheticDataset:
     return SyntheticDataset(incidents=incidents, truth=truth)
 
 
-def study_area() -> shapely.Polygon:
-    """Contour de la zone d'étude, en mètres."""
-    longitudes, latitudes = zip(*config.STUDY_AREA, strict=True)
-    x, y = _TO_METERS.transform(longitudes, latitudes)
-    return shapely.Polygon(zip(x, y, strict=True))
+def project_to_meters(area: shapely.Geometry) -> shapely.Geometry:
+    """Projette un contour de degrés en mètres."""
+    return shapely.transform(area, _TO_METERS.transform, interleaved=False)
 
 
 def _sample_labels(rng: np.random.Generator, count: int) -> IntArray:
@@ -74,9 +77,10 @@ def _sample_labels(rng: np.random.Generator, count: int) -> IntArray:
     return rng.choice(labels, size=count, p=[config.NOISE_SHARE, *hotspot_shares])
 
 
-def _sample_locations(rng: np.random.Generator, labels: IntArray) -> tuple[FloatArray, FloatArray]:
+def _sample_locations(
+    rng: np.random.Generator, labels: IntArray, area: shapely.Geometry
+) -> tuple[FloatArray, FloatArray]:
     """Tire des positions et recommence pour celles qui tombent hors de la zone."""
-    area = study_area()
     shapely.prepare(area)
     min_x, min_y, max_x, max_y = area.bounds
     centers = np.column_stack(
