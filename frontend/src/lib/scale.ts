@@ -13,6 +13,14 @@ export function roundTicks(max: number): number[] {
   return Array.from({ length: count + 1 }, (_, index) => Number((index * step).toPrecision(12)));
 }
 
+/** Graduations rondes qui couvrent un intervalle contenant zéro. */
+export function spanTicks(low: number, high: number): number[] {
+  const step = roundTicks(high - low)[1];
+  const first = Math.floor(low / step);
+  const last = Math.ceil(high / step);
+  return Array.from({ length: last - first + 1 }, (_, index) => (first + index) * step);
+}
+
 /** Classes d'égale largeur, adaptées aux valeurs présentes. */
 export function evenClasses(values: number[]): ColorClass[] {
   return toClasses(roundTicks(Math.max(0, ...values)).slice(0, -1));

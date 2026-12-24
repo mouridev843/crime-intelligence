@@ -199,3 +199,41 @@ def test_unknown_clustering_method_is_refused(client: TestClient) -> None:
     params = YEAR_2024 | {"method": "kmeans"}
 
     assert client.get("/api/map/clusters", params=params).status_code == 422
+
+
+def test_temporal_profiles_mask_small_slots(client: TestClient) -> None:
+    body = client.get("/api/statistics/temporal", params=YEAR_2024).json()
+
+    # Le 31 janvier (mercredi) : 20 vols. Le 10 février (samedi) : 3 fraudes et 6 vols.
+    assert [item["incidents"] for item in body["weekdays"]] == [0, 0, 20, 0, 0, 9, 0]
+    assert [item["incidents"] for item in body["months"][:3]] == [20, 9, 0]
+    # Chaque heure compte de 1 à 3 incidents : ni valeur, ni écart.
+    assert body["hours"][0] == {
+        "key": 0, "days": 366, "incidents": None, "per_day": None, "deviation": None,
+    }  # fmt: skip
+    assert (body["hours"][23]["incidents"], body["incidents"]) == (0, 29)
+
+
+def test_temporal_change_uses_the_previous_year(client: TestClient) -> None:
+    change = client.get("/api/statistics/temporal", params=YEAR_2024).json()["year_change"]
+
+    assert change["previous_period"] == {"start": "2023-01-01", "end": "2023-12-31"}
+    assert change["deviation"]["pct"] == pytest.approx(189.2)
+    # 29 incidents contre 10, mais tous arrivés en trois jours : rien de concluant.
+    assert change["deviation"]["is_distinct"] is False
+
+
+def test_temporal_without_comparison_or_incident(client: TestClient) -> None:
+    params = {"start": "2023-01-01", "end": "2023-12-31", "category": "burglary"}
+    body = client.get("/api/statistics/temporal", params=params).json()
+
+    assert (body["incidents"], body["year_change"]) == (0, None)
+    assert body["hours"][0]["deviation"] is None
+
+
+def test_temporal_single_day(client: TestClient) -> None:
+    params = {"start": "2024-01-31", "end": "2024-01-31"}
+    body = client.get("/api/statistics/temporal", params=params).json()
+
+    # Un seul jour de semaine et un seul mois : aucune comparaison possible.
+    assert [(item["key"], item["deviation"]) for item in body["weekdays"]] == [(3, None)]

@@ -104,6 +104,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/statistics/temporal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Temporal
+         * @description Profils par heure, jour et mois. Chaque écart à la moyenne a sa marge d'erreur.
+         */
+        get: operations["read_temporal_api_statistics_temporal_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/map/departments": {
         parameters: {
             query?: never;
@@ -247,6 +267,20 @@ export interface components {
             /** Per Km2 */
             per_km2: number | null;
         };
+        /**
+         * Deviation
+         * @description Écart en pourcentage et marge d'erreur. `is_distinct` : la marge exclut zéro.
+         */
+        Deviation: {
+            /** Pct */
+            pct: number;
+            /** Low Pct */
+            low_pct: number;
+            /** High Pct */
+            high_pct: number;
+            /** Is Distinct */
+            is_distinct: boolean;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -384,6 +418,33 @@ export interface components {
             /** Change Pct */
             change_pct: number | null;
         };
+        /** TemporalAnalysis */
+        TemporalAnalysis: {
+            /** Incidents */
+            incidents: number | null;
+            /** Hours */
+            hours: components["schemas"]["TimeSlot"][];
+            /** Weekdays */
+            weekdays: components["schemas"]["TimeSlot"][];
+            /** Months */
+            months: components["schemas"]["TimeSlot"][];
+            year_change: components["schemas"]["YearChange"] | null;
+        };
+        /**
+         * TimeSlot
+         * @description `key` : heure (0-23), jour (1 = lundi) ou mois (1-12). `days` : jours observés.
+         */
+        TimeSlot: {
+            /** Key */
+            key: number;
+            /** Days */
+            days: number;
+            /** Incidents */
+            incidents: number | null;
+            /** Per Day */
+            per_day: number | null;
+            deviation: components["schemas"]["Deviation"] | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -396,6 +457,14 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /**
+         * YearChange
+         * @description Évolution de la moyenne quotidienne par rapport à la même période un an plus tôt.
+         */
+        YearChange: {
+            previous_period: components["schemas"]["Period"];
+            deviation: components["schemas"]["Deviation"];
         };
     };
     responses: never;
@@ -557,6 +626,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Areas"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_temporal_api_statistics_temporal_get: {
+        parameters: {
+            query: {
+                /** @description Premier jour inclus */
+                start: string;
+                /** @description Dernier jour inclus */
+                end: string;
+                category?: string | null;
+                department?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemporalAnalysis"];
                 };
             };
             /** @description Validation Error */

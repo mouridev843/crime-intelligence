@@ -5,6 +5,8 @@ export type Metadata = Schemas["Metadata"];
 export type Summary = Schemas["Summary"];
 export type CategoryCount = Schemas["CategoryCount"];
 export type MonthCount = Schemas["MonthCount"];
+export type TemporalAnalysis = Schemas["TemporalAnalysis"];
+export type TimeSlot = Schemas["TimeSlot"];
 export type Areas = Schemas["Areas"];
 export type DepartmentContour = Schemas["DepartmentContour"];
 export type HexagonGrid = Schemas["HexagonGrid"];
@@ -39,6 +41,8 @@ export const getSummary = (filters: Filters) => get<Summary>("statistics/summary
 export const getCategories = (filters: Filters) =>
   get<CategoryCount[]>("statistics/categories", filters);
 export const getMonthly = (filters: Filters) => get<MonthCount[]>("statistics/monthly", filters);
+export const getTemporal = (filters: Filters) =>
+  get<TemporalAnalysis>("statistics/temporal", filters);
 export const getAreas = (filters: Filters) => get<Areas>("statistics/areas", filters);
 export const getContours = () => get<DepartmentContour[]>("map/departments");
 export const getHexagons = (filters: Filters, side: number) =>

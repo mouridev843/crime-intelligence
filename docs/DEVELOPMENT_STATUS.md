@@ -4,7 +4,7 @@ Dernière mise à jour : 2026-12-23
 
 ## Situation actuelle
 
-Phases 0 à 6 terminées : l'API, le tableau de bord, la carte et les regroupements spatiaux fonctionnent en local, sur ordinateur et mobile.
+Phases 0 à 7 terminées : l'API, le tableau de bord, la carte, les regroupements spatiaux et l'analyse temporelle fonctionnent en local, sur ordinateur et mobile.
 
 ## Phases
 
@@ -17,7 +17,7 @@ Phases 0 à 6 terminées : l'API, le tableau de bord, la carte et les regroupeme
 | 4. API et tableau de bord | Endpoints, indicateurs, graphiques | Le tableau de bord affiche les vraies requêtes | Terminée |
 | 5. Carte | Départements, hexagones, filtres | Les zones sont comparables en nombre et en densité | Terminée |
 | 6. Machine Learning | DBSCAN, HDBSCAN, KDE | Les résultats sont comparés à la vérité connue | Terminée |
-| 7. Analyse temporelle | Heures, jours, mois, tendances | Les écarts sont distingués du bruit | À faire |
+| 7. Analyse temporelle | Heures, jours, mois, tendances | Les écarts sont distingués du bruit | Terminée |
 | 8. Rapports et finition | PDF, authentification, CI, Docker | Un rapport complet inclut ses limites | À faire |
 
 ## Terminé
@@ -41,6 +41,8 @@ Phases 0 à 6 terminées : l'API, le tableau de bord, la carte et les regroupeme
 - Tableau de bord Next.js : filtres, total, évolution mensuelle, catégories, départements, comparaison annuelle.
 - Carte Leaflet : départements par nombre ou par km², concentrations par hexagones, filtres partagés avec le tableau de bord.
 - Regroupements DBSCAN, HDBSCAN et KDE : comparés à la vérité connue, contrôlés sur du bruit pur, affichés sur la carte (voir [CLUSTERING.md](CLUSTERING.md)).
+- Page « Rythmes » : heures, jours, mois et évolution annuelle, avec marges d'erreur contrôlées sur les poids du générateur et sur du bruit (voir [TEMPORAL.md](TEMPORAL.md)).
+- Correction : la carte plantait quand on y revenait par le menu.
 
 ## Commandes utiles
 
@@ -52,6 +54,7 @@ Depuis `backend/` :
 .venv/bin/python -m crime_intel.services.seed   # charge la base
 .venv/bin/python -m crime_intel.cli history     # historique des imports
 .venv/bin/python -m crime_intel.ml              # compare les méthodes de regroupement
+.venv/bin/python -m crime_intel.analytics       # contrôle les profils temporels
 .venv/bin/pytest
 .venv/bin/ruff check .
 .venv/bin/mypy
@@ -61,11 +64,11 @@ Lancer l'application : voir le [README](../README.md#lancer-lapplication).
 
 ## Prochaine tâche
 
-Phase 7, analyse temporelle :
+Phase 8, rapports et finition, en étapes séparées :
 
-1. Répartition par heure (heure de Dakar), par jour de la semaine et par mois.
-2. Distinguer les écarts réels du bruit, et le vérifier face aux poids connus du générateur.
-3. Afficher les profils et la tendance, avec leur marge d'incertitude.
+1. Rapport PDF (Jinja2, WeasyPrint) : statistiques, graphiques, carte et limites.
+2. Intégration continue : tests et contrôles à chaque envoi sur GitHub.
+3. Authentification, puis Docker.
 
 ## Problèmes ouverts
 
@@ -77,5 +80,6 @@ Phase 7, analyse temporelle :
 - Un effectif masqué peut parfois se déduire par soustraction (total moins les autres lignes, ou mailles de tailles différentes). Sans enjeu avec des données inventées, à traiter avant toute donnée réelle.
 - L'API n'a pas d'authentification : elle ne doit pas être exposée sur Internet.
 - Aucun test automatisé côté frontend ; pas de thème sombre.
+- La page d'erreur accuse toujours l'API, même quand le problème vient de l'interface.
 - Le fond de carte est chargé par le navigateur chez OpenStreetMap, qui voit donc l'adresse IP du visiteur et la zone consultée.
 - Les hexagones ne tiennent pas compte de la population : ils montrent des volumes, pas un risque. Les regroupements ont la même limite.

@@ -4,7 +4,7 @@ Plateforme d'analyse statistique et géospatiale d'incidents, avec Dakar comme p
 
 > **Toutes les données d'incidents sont synthétiques.** Positions, volumes et horaires sont inventés. Rien ici ne décrit la criminalité réelle de Dakar ni d'un de ses quartiers.
 
-Projet en cours : la base, l'import CSV, l'API, le tableau de bord, la carte et les regroupements spatiaux fonctionnent ; l'analyse temporelle et les rapports restent à faire. Voir [l'état du développement](docs/DEVELOPMENT_STATUS.md).
+Projet en cours : la base, l'import CSV, l'API, le tableau de bord, la carte, les regroupements spatiaux et l'analyse temporelle fonctionnent ; les rapports et la mise en ligne restent à faire. Voir [l'état du développement](docs/DEVELOPMENT_STATUS.md).
 
 ## Installation (macOS)
 
@@ -62,6 +62,7 @@ npm run dev
 ```
 
 - Tableau de bord : http://localhost:3000
+- Rythmes (heures, jours, mois) : http://localhost:3000/temps
 - Carte : http://localhost:3000/carte (connexion Internet nécessaire pour le fond OpenStreetMap)
 - Documentation interactive de l'API : http://localhost:8000/docs
 
@@ -90,15 +91,16 @@ Depuis `backend/` :
 
 `--dry-run` contrôle le fichier sans rien enregistrer ; retirez-le pour importer. Le format attendu est décrit dans [docs/IMPORT.md](docs/IMPORT.md). Un fichier d'exemple volontairement sale se trouve dans `tests/fixtures/incidents_dirty.csv`.
 
-## Comparer les méthodes de regroupement
+## Contrôler les analyses face à la vérité connue
 
 Depuis `backend/` :
 
 ```bash
-.venv/bin/python -m crime_intel.ml
+.venv/bin/python -m crime_intel.ml          # regroupements spatiaux
+.venv/bin/python -m crime_intel.analytics   # rythmes temporels
 ```
 
-Les résultats et leurs limites sont commentés dans [docs/CLUSTERING.md](docs/CLUSTERING.md).
+Les résultats et leurs limites sont commentés dans [docs/CLUSTERING.md](docs/CLUSTERING.md) et [docs/TEMPORAL.md](docs/TEMPORAL.md).
 
 ## Requêtes d'analyse
 
@@ -115,6 +117,7 @@ Le dossier [backend/sql](backend/sql) contient 10 requêtes commentées. Exemple
 - [Base de données](docs/DATABASE.md)
 - [Import CSV](docs/IMPORT.md)
 - [Regroupements spatiaux](docs/CLUSTERING.md)
+- [Analyse temporelle](docs/TEMPORAL.md)
 - [Décisions techniques](docs/DECISIONS.md)
 
 ## Sources

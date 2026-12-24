@@ -162,7 +162,7 @@ def check_filters(connection: Connection, filters: Filters) -> None:
 
 
 def get_summary(connection: Connection, filters: Filters) -> Summary:
-    previous = _previous_filters(connection, filters)
+    previous = previous_filters(connection, filters)
     count = _count(connection, filters)
     previous_count = _count(connection, previous) if previous else None
     unlocated = _count(connection, filters, Incident.location.is_(None))
@@ -180,7 +180,7 @@ def get_summary(connection: Connection, filters: Filters) -> Summary:
 def get_categories(connection: Connection, filters: Filters) -> list[CategoryCount]:
     """Toutes les catégories restent visibles, même si l'une d'elles est filtrée."""
     filters = replace(filters, category=None)
-    previous = _previous_filters(connection, filters)
+    previous = previous_filters(connection, filters)
     counts = _count_by(connection, Incident.category_id, filters)
     previous_counts = _count_by(connection, Incident.category_id, previous) if previous else {}
     total = sum(counts.values())
@@ -209,7 +209,7 @@ def get_monthly(connection: Connection, filters: Filters) -> list[MonthCount]:
     """Moyennes par jour : des mois de longueurs différentes restent comparables."""
     month = func.date_trunc("month", func.timezone(LOCAL_TIMEZONE.key, Incident.occurred_at))
     counts = {key.date(): count for key, count in _count_by(connection, month, filters).items()}
-    previous = _previous_filters(connection, filters)
+    previous = previous_filters(connection, filters)
     previous_counts = (
         {key.date(): count for key, count in _count_by(connection, month, previous).items()}
         if previous
@@ -320,7 +320,7 @@ def _data_bounds(connection: Connection) -> tuple[date | None, date | None]:
     return first.astimezone(LOCAL_TIMEZONE).date(), last.astimezone(LOCAL_TIMEZONE).date()
 
 
-def _previous_filters(connection: Connection, filters: Filters) -> Filters | None:
+def previous_filters(connection: Connection, filters: Filters) -> Filters | None:
     """Pas de comparaison avec une période que les données ne couvrent pas en entier."""
     first, _ = _data_bounds(connection)
     period = filters.period.one_year_earlier()

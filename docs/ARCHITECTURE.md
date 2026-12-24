@@ -1,6 +1,6 @@
 # Architecture
 
-> État : dans `backend/src/crime_intel/`, `synthetic`, `ingestion`, `db`, `services`, `ml`, `api` et `cli.py` existent. Côté frontend, `features/dashboard`, `features/map` et `features/filters` existent. Le reste décrit la cible.
+> État : dans `backend/src/crime_intel/`, `synthetic`, `ingestion`, `db`, `services`, `analytics`, `ml`, `api` et `cli.py` existent. Côté frontend, `features/dashboard`, `features/map`, `features/temporal` et `features/filters` existent. Le reste décrit la cible.
 
 ## Vue d'ensemble
 
@@ -38,6 +38,7 @@ Next.js ──HTTP/JSON──> api ──> services ──> db ──> PostgreSQ
 | `GET /api/statistics/categories` | Répartition et évolution par catégorie |
 | `GET /api/statistics/monthly` | Moyenne quotidienne par mois |
 | `GET /api/statistics/areas` | Régions (taux) et départements (densité) |
+| `GET /api/statistics/temporal` | Profils par heure, jour et mois, avec marges d'erreur, et évolution sur un an |
 | `GET /api/map/departments` | Contours simplifiés, en GeoJSON |
 | `GET /api/map/hexagons` | Incidents agrégés par maille de 250, 500 ou 1 000 m de côté |
 | `GET /api/map/clusters` | Regroupements DBSCAN, HDBSCAN ou KDE, résumés par des ellipses |
@@ -84,4 +85,4 @@ crime-intelligence/
 | Rapports | Jinja2, WeasyPrint |
 | Qualité | pytest, Ruff, mypy |
 
-Les raisons de ces choix sont dans [DECISIONS.md](DECISIONS.md), le schéma dans [DATABASE.md](DATABASE.md), les méthodes de regroupement dans [CLUSTERING.md](CLUSTERING.md).
+Les raisons de ces choix sont dans [DECISIONS.md](DECISIONS.md), le schéma dans [DATABASE.md](DATABASE.md), les méthodes de regroupement dans [CLUSTERING.md](CLUSTERING.md), l'analyse temporelle dans [TEMPORAL.md](TEMPORAL.md).

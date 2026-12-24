@@ -7,6 +7,7 @@ import { Suspense } from "react";
 const PAGES = [
   { path: "/", label: "Tableau de bord" },
   { path: "/carte", label: "Carte" },
+  { path: "/temps", label: "Rythmes" },
 ];
 const SHARED_FILTERS = ["start", "end", "category", "department"];
 

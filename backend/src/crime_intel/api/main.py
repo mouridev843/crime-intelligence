@@ -9,7 +9,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from sqlalchemy import Connection, Engine, create_engine
 
 from crime_intel.ml.clustering import Method
-from crime_intel.services import clusters, mapping, statistics
+from crime_intel.services import clusters, mapping, statistics, temporal
 from crime_intel.services.statistics import Filters, Period
 from crime_intel.settings import settings
 
@@ -86,6 +86,12 @@ def read_monthly(connection: Database, filters: SelectedFilters) -> list[statist
 def read_areas(connection: Database, filters: SelectedFilters) -> statistics.Areas:
     """Répartition par région et département. Le filtre de département est ignoré."""
     return statistics.get_areas(connection, filters)
+
+
+@app.get("/api/statistics/temporal")
+def read_temporal(connection: Database, filters: SelectedFilters) -> temporal.TemporalAnalysis:
+    """Profils par heure, jour et mois. Chaque écart à la moyenne a sa marge d'erreur."""
+    return temporal.get_temporal_analysis(connection, filters)
 
 
 @app.get("/api/map/departments")

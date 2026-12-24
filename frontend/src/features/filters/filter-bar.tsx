@@ -19,6 +19,8 @@ type Props = {
 
 /** Formulaire GET : les filtres vivent dans l'URL, donc la vue se partage par un lien. */
 export function FilterBar({ view, filters, metadata, firstDay, lastDay }: Props) {
+  // Next.js garde les pages quittées dans le document : un identifiant fixe y serait en double.
+  const id = `filters${view.path}`;
   return (
     <div className="border-y py-4">
       {/* La clé réinitialise les champs quand l'URL change par un autre moyen. */}
@@ -30,16 +32,16 @@ export function FilterBar({ view, filters, metadata, firstDay, lastDay }: Props)
         {Object.entries(view.settings ?? {}).map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
         ))}
-        <Field id="start" label="Du">
-          <Input id="start" name="start" type="date" required className="bg-background"
+        <Field id={`${id}-start`} label="Du">
+          <Input id={`${id}-start`} name="start" type="date" required className="bg-background"
             defaultValue={filters.start} min={firstDay} max={lastDay} />
         </Field>
-        <Field id="end" label="Au">
-          <Input id="end" name="end" type="date" required className="bg-background"
+        <Field id={`${id}-end`} label="Au">
+          <Input id={`${id}-end`} name="end" type="date" required className="bg-background"
             defaultValue={filters.end} min={firstDay} max={lastDay} />
         </Field>
-        <Field id="category" label="Catégorie">
-          <NativeSelect id="category" name="category" className="w-full"
+        <Field id={`${id}-category`} label="Catégorie">
+          <NativeSelect id={`${id}-category`} name="category" className="w-full"
             defaultValue={filters.category ?? ""}>
             <NativeSelectOption value="">Toutes</NativeSelectOption>
             {metadata.categories.map(({ code, label }) => (
@@ -47,8 +49,8 @@ export function FilterBar({ view, filters, metadata, firstDay, lastDay }: Props)
             ))}
           </NativeSelect>
         </Field>
-        <Field id="department" label="Département">
-          <NativeSelect id="department" name="department" className="w-full"
+        <Field id={`${id}-department`} label="Département">
+          <NativeSelect id={`${id}-department`} name="department" className="w-full"
             defaultValue={filters.department ?? ""}>
             <NativeSelectOption value="">Tous</NativeSelectOption>
             {metadata.departments.map(({ code, label }) => (

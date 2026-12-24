@@ -36,6 +36,9 @@ Statuts : **Proposée** (en attente de validation), **Acceptée**, **Remplacée*
 | 030 | 2026-12-23 | Regroupements renvoyés sous forme d'ellipses | Le contour exact d'un regroupement passerait par des positions réelles | Acceptée |
 | 031 | 2026-12-23 | Pas de table `analysis_run` | Le calcul prend moins d'une seconde et l'URL suffit à le reproduire | Acceptée |
 | 032 | 2026-12-23 | Positions approximatives exclues des regroupements | Des incidents placés au même point par défaut formeraient un faux regroupement | Acceptée |
+| 033 | 2026-12-23 | Écarts temporels affichés avec une marge d'erreur, corrigée du nombre de créneaux et des vagues d'incidents | Sans correction, une heure sur 24 paraît presque toujours inhabituelle | Acceptée |
+| 034 | 2026-12-23 | Tendance mesurée face à la même période un an plus tôt, pas par une droite sur les mois | Une droite confondrait la saison et l'évolution | Acceptée |
+| 035 | 2026-12-23 | Carte démontée quand sa page est masquée | Next.js garde les pages en mémoire et Leaflet plantait au retour | Acceptée |
 
 ## Points d'attention
 
